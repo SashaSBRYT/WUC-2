@@ -1,0 +1,78 @@
+// One source tree, three builds:  ./gradlew -Pmc=1.21.11|26.2|26.4 build
+def mc = (findProperty('mc') ?: findProperty('mc_default')).toString()
+def v = new Properties()
+file("versions/mc${mc}.properties").withInputStream { v.load(it) }
+def obf = v.getProperty('obfuscated').toBoolean()
+def javaVer = v.getProperty('java').toInteger()
+
+buildscript {
+    // Loom is resolved from the Fabric maven; the plugin id differs between obfuscated and unobfuscated Minecraft.
+    def props = new Properties()
+    file("versions/mc${(findProperty('mc') ?: findProperty('mc_default'))}.properties").withInputStream { props.load(it) }
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    dependencies {
+        classpath "net.fabricmc:fabric-loom:${props.getProperty('loom_version')}"
+    }
+}
+
+apply plugin: 'java'
+apply plugin: v.getProperty('loom_plugin')
+
+base.archivesName = 'wuc'
+version = "${mod_version}+mc${mc}"
+group = 'dev.wuc'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${v.getProperty('minecraft')}"
+    if (obf) {
+        mappings loom.officialMojangMappings()
+        modImplementation "net.fabricmc:fabric-loader:${v.getProperty('loader')}"
+        modImplementation "net.fabricmc.fabric-api:fabric-api:${v.getProperty('fabric_api')}"
+    } else {
+        implementation "net.fabricmc:fabric-loader:${v.getProperty('loader')}"
+        implementation "net.fabricmc.fabric-api:fabric-api:${v.getProperty('fabric_api')}"
+    }
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(javaVer)
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = javaVer
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    def expansion = [
+        version   : project.version,
+        mc_dep    : v.getProperty('mc_dep'),
+        java      : v.getProperty('java'),
+        loader_min: v.getProperty('loader_min'),
+    ]
+    inputs.properties(expansion)
+    filesMatching('fabric.mod.json') { expand(expansion) }
+}
+
+// Pure-logic tests (no Minecraft needed at runtime): ./gradlew -Pmc=... selfTest
+tasks.register('selfTest', JavaExec) {
+    dependsOn 'testClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.wuc.core.CoreSelfTest'
+}
+
+// Copy the finished jar into ./dist for convenience
+tasks.register('dist', Copy) {
+    dependsOn 'build'
+    from(obf ? remapJar.archiveFile : jar.archiveFile)
+    into layout.projectDirectory.dir('dist')
+}

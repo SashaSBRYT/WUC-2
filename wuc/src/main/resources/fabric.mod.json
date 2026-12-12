@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "wuc",
+  "version": "${version}",
+  "name": "Without Unnecessary Chunks (WUC)",
+  "description": "Releases provably idle chunk tickets immediately so vanilla unloads unused chunks as early as is safe. Server and singleplayer; client side only counts statistics.",
+  "authors": ["WUC contributors"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.wuc.WucMod"],
+    "client": ["dev.wuc.client.WucClient"]
+  },
+  "mixins": ["wuc.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${loader_min}",
+    "minecraft": "${mc_dep}",
+    "java": ">=${java}",
+    "fabric-api": "*"
+  }
+}
