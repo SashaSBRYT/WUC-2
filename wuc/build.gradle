@@ -71,6 +71,10 @@ tasks.register('selfTest', JavaExec) {
     mainClass = 'dev.wuc.core.CoreSelfTest'
 }
 
+tasks.named('test') {
+    failOnNoDiscoveredTests = false
+}
+
 // Copy the finished jar into ./dist for convenience
 tasks.register('dist', Copy) {
     dependsOn 'build'
