@@ -1,7 +1,7 @@
 package dev.wuc.mixin;
 
 import net.minecraft.server.level.ServerChunkCache;
-import net.minecraft.server.level.TicketStorage;
+import net.minecraft.world.level.TicketStorage;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 

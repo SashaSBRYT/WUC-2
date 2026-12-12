@@ -24,7 +24,7 @@ final class McWorldView implements WorldView {
         players = level.players();
         PlayerList list = level.getServer().getPlayerList();
         watch = Math.max(list.getViewDistance(), list.getSimulationDistance());
-        forced = level.getForcedChunks(); // live set; one lookup per tick instead of one per chunk
+        forced = level.getForceLoadedChunks(); // live set; one lookup per tick instead of one per chunk
     }
 
     @Override public int playerCount() { return players.size(); }

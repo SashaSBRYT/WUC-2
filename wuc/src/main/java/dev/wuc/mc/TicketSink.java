@@ -13,7 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ChunkLevel;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.Ticket;
-import net.minecraft.server.level.TicketStorage;
+import net.minecraft.world.level.TicketStorage;
 
 /**
  * The only place where WUC changes anything: removes vanilla chunk tickets (by default only {@code portal}) whose

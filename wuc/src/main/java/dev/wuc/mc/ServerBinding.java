@@ -45,8 +45,7 @@ public final class ServerBinding {
             CONTEXTS.clear();
         });
 
-        // NOTE: some Fabric API versions pass a third boolean ("newly generated"). See README "Things to verify".
-        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, newlyGenerated) -> {
+        ServerChunkEvents.CHUNK_LOAD.register((level, chunk) -> {
             LevelContext c = CONTEXTS.get(level);
             if (c != null) c.tracker.onLoad(chunk.getPos().toLong(), c.tick, WucConfig.get());
         });

@@ -27,6 +27,7 @@ version = "${mod_version}+mc${mc}"
 group = 'dev.wuc'
 
 repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
     mavenCentral()
 }
 
