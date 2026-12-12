@@ -28,6 +28,7 @@ group = 'dev.wuc'
 
 repositories {
     maven { url = 'https://maven.fabricmc.net/' }
+    maven { url = 'https://libraries.minecraft.net/' }
     mavenCentral()
 }
 
@@ -52,6 +53,8 @@ tasks.withType(JavaCompile).configureEach {
     options.release = javaVer
     options.encoding = 'UTF-8'
 }
+
+sourceSets.main.java.srcDir(obf ? 'src/mc121/java' : 'src/mc26/java')
 
 processResources {
     def expansion = [
