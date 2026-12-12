@@ -9,12 +9,8 @@
 | Частина | Стан |
 |---|---|
 | Алгоритмічне ядро `dev.wuc.core` (трекер, політика безпеки, статистика, конфіг) | Написане, **скомпільоване й протестоване** (53 перевірки, `CoreSelfTest`) |
-| Прив'язка до Minecraft/Fabric `dev.wuc.mc`, `dev.wuc.mixin`, `dev.wuc.client` | Написана, **НЕ скомпільована проти Minecraft** (див. нижче) |
-| Готові JAR для 1.21.11 / 26.2 / 26.4 | **Немає.** Збираються однією командою на машині з інтернетом |
-
-Причина: у середовищі, де писався код, заблоковані `maven.fabricmc.net` і сервери Mojang, тому Loom не може
-завантажити Minecraft. Тести гри (телепорт, швидкий рух, масове завантаження) виконані на **моделі** світу
-(`FakeWorld`), а не в живому Minecraft.
+| Прив'язка до Minecraft/Fabric `dev.wuc.mc`, `dev.wuc.mixin`, `dev.wuc.client` | **Компілюється** для 1.21.11 / 26.2 / 26.4 в GitHub Actions; потрібен ігровий smoke-тест |
+| Готові JAR для 1.21.11 / 26.2 / 26.4 | Створюються CI як артефакти збірки |
 
 ## Збірка
 
@@ -25,23 +21,12 @@
 ./gradlew -Pmc=26.2 selfTest dist   # одна версія + тести ядра
 ```
 
-Перед першою збіркою звірте `versions/mc*.properties` з <https://fabricmc.net/develop/> (версії Loom, Loader,
-Fabric API там — припущення, не перевірені).
+Версії Loom, Loader і Fabric API для кожної цілі задані в `versions/mc*.properties` та перевіряються CI.
 
-## Що треба звірити при першій компіляції (відомі припущення)
+## Перевірка в грі
 
-Код написано в Mojang-іменах за моєю пам'яттю API; для 26.2/26.4 я не мала доступу до коду взагалі.
-Якщо щось не збігається — компілятор або Mixin одразу покажуть це, ось усі місця:
-
-1. `ServerChunkEvents.CHUNK_LOAD` — 3 аргументи `(level, chunk, newlyGenerated)` чи 2 (`ServerBinding`).
-2. `TicketStorage`: поле `tickets` та метод `removeTicket(long, Ticket)` (порядок аргументів), `ServerChunkCache.ticketStorage`
-   (`TicketSink`, `mixin/*`).
-3. `Ticket.getType()`, `getTicketLevel()`, `BuiltInRegistries.TICKET_TYPE`, `ChunkLevel.MAX_LEVEL` (`TicketSink`).
-4. `CommandSourceStack.permissions()` + `Permissions.COMMANDS_GAMEMASTER` (`Perms`, єдине місце).
-5. `ChunkPos.toLong()`, `ServerLevel.getForcedChunks()`, `ChunkAccess.isLightCorrect()`, `PlayerList.getSimulationDistance()`.
-6. Імена Loom-плагінів і зміни в Fabric API між 1.21.11 та 26.x (`build.gradle`).
-
-Усі помилки там — «гучні» (збірка не проходить або мод не стартує), а не тихе псування світу.
+CI перевіряє компіляцію, self-tests і створення JAR. Перевірте окремо запуск сервера для кожної версії,
+зокрема застосування mixin-ів до `TicketStorage` і фактичне вивантаження чанків.
 
 ## Як це працює
 
