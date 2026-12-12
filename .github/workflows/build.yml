@@ -1,0 +1,37 @@
+name: Build WUC
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mc: '1.21.11'
+            java: '21'
+          - mc: '26.2'
+            java: '25'
+          - mc: '26.4'
+            java: '25'
+    defaults:
+      run:
+        working-directory: wuc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew -Pmc=${{ matrix.mc }} clean selfTest dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wuc-${{ matrix.mc }}
+          path: wuc/dist/*.jar
